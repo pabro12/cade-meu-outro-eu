@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadê Meu Outro Eu?</title>
+<meta name="description" content="A Retrospectiva te mostrou o seu Outro eu. Agora ache ele de verdade.">
+<meta property="og:title" content="Cadê Meu Outro Eu?">
+<meta property="og:description" content="A Retrospectiva te mostrou o seu Outro eu. Agora ache ele de verdade.">
+<meta name="theme-color" content="#ff5a3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* visual igual ao prototipo: coral, discos, Unbounded + DM Sans */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#140c0a);--ink:light-dark(#1b0f0d,#fbeee8);--coral:#ff5a3c;--coral2:light-dark(#ffd9cf,#3a1710);--card:light-dark(#ffffff,#22150f);--line:light-dark(#f0cfc4,#4a2a20);--blue:light-dark(#2340ff,#8d9cff);--mut:light-dark(#6b524b,#c7aaa0);--ok:light-dark(#0f7a4a,#5fd39a);--err:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"DM Sans",sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5.4vw,56px);font-weight:800}
+h2{font-size:clamp(22px,3.4vw,34px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+nav{background:var(--coral);color:#1b0f0d}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-block:12px}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:17px;cursor:pointer}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{background:transparent;border:0;color:#1b0f0d;font:600 15px "DM Sans";padding:10px 14px;border-radius:99px;cursor:pointer;min-height:44px}
+.tabs button.on{background:#1b0f0d;color:#fff}
+.badge{background:var(--blue);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+.hero{background:var(--coral);color:#1b0f0d;padding-block:clamp(24px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero p{font-size:18px;max-width:34em;margin:16px 0 20px}
+.conta{font-weight:700;margin-top:14px}
+.fig{position:relative;aspect-ratio:1/1;max-height:380px;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:12px 22px;min-height:48px;font:700 16px "DM Sans";cursor:pointer;background:#1b0f0d;color:#fff}
+.btn.alt{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.perigo{background:var(--err);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.tabs button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#1b0f0d;font-family:Unbounded;margin-bottom:10px}
+.step p{margin:6px 0 0;color:var(--mut)}
+.safe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.safe div{background:var(--coral2);border-radius:18px;padding:20px}
+.safe p{margin:6px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);max-width:760px;margin:0 auto}
+.prog{display:flex;gap:6px;margin:0 auto 20px;max-width:760px}
+.prog span{flex:1;height:8px;border-radius:9px;background:var(--line)}
+.prog span.on{background:var(--coral)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+label{display:block;font-weight:700;margin-bottom:6px}
+label small{font-weight:400;color:var(--mut)}
+input,select,textarea{width:100%;font:16px "DM Sans";color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px;min-height:48px}
+textarea{resize:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.check input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.field{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;font:500 15px "DM Sans";cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+.erro{color:var(--err);font-weight:700;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px}
+.res{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}
+.card.top{border:3px solid var(--coral)}
+.pct{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 20px Unbounded;color:#1b0f0d}
+.card h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font:600 12px "DM Sans";background:var(--blue);color:#fff;border-radius:99px;padding:3px 9px}
+.meta{color:var(--mut);margin:4px 0 8px}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mini span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.why{font-size:14px;margin:0 0 12px}
+.why b{color:var(--ok)}
+.sent{color:var(--ok);font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:24px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
+.sub{max-width:760px;margin:28px auto 12px}
+.topo{max-width:760px;margin:0 auto 16px}
+.aviso{background:#1b0f0d;color:#fff;padding:12px max(4vw,16px);font-weight:700}
+.portao{position:fixed;inset:0;z-index:50;background:var(--coral);display:grid;place-items:center;padding:16px;overflow:auto}
+.portao .caixa{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(22px,4vw,40px);max-width:520px;text-align:center}
+.portao p{margin:14px 0}
+.den{background:none;border:0;color:var(--mut);font:500 14px "DM Sans";text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
+.denbox{margin-top:10px;padding:12px;border-radius:14px;background:var(--coral2)}
+.denbox .chips{margin-top:8px}
+/* chat */
+.chat{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;height:min(78svh,720px);overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-top h3{flex:1}
+.cuidado{background:var(--coral2);padding:10px 14px;font-size:14px;line-height:1.4}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:9px 13px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.eu{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.msg.ele{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.envia{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.envia textarea{min-height:48px;max-height:120px}
+.alerta{margin:0 10px 10px;padding:12px;border-radius:14px;background:var(--coral2);font-size:15px}
+.alerta .chips{margin-top:8px}
+footer{background:#1b0f0d;color:#f6e2da;padding-block:28px;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px "DM Sans";cursor:pointer}
+.hide{display:none!important}
+@media(max-width:800px){.safe{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.hero .wrap,.steps,.grid2{grid-template-columns:minmax(0,1fr)}.fig{max-height:240px;max-width:280px;margin:0 auto}.card{grid-template-columns:minmax(0,1fr)}.pct{width:64px;height:64px;font-size:16px}.chat{height:calc(100svh - 150px);border-radius:16px}}
+@media(prefers-reduced-motion:no-preference){#disc2{animation:gira 14s linear infinite;transform-origin:62% 55%}@keyframes gira{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<div class="aviso hide" id="semConfig">Falta configurar o config.js com os dados do Supabase.</div>
+
+<!-- PORTAO DE IDADE -->
+<div class="portao hide" id="portao"><div class="caixa">
+  <h2>Esse site é só pra maiores de 18</h2>
+  <p>Pra continuar, confirme que você tem 18 anos ou mais.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn" data-acao="sou18">Tenho 18 anos ou mais</button>
+    <button class="btn ghost" data-acao="nao18">Não tenho</button>
+  </div>
+  <p class="note" id="msgNao18"></p>
+  <p class="note"><a href="termos.html">Termos de Uso</a> · <a href="termos.html#privacidade">Privacidade</a></p>
+</div></div>
+
+<nav><div class="wrap">
+  <div class="logo" data-go="home">Cadê Meu Outro Eu?</div>
+  <div class="tabs">
+    <button id="t-home" class="on" data-go="home">Início</button>
+    <button id="t-busca" data-go="s1">Buscar</button>
+    <button id="t-ped" class="hide" data-go="ped">Conversas <span class="badge hide" id="nPed">0</span></button>
+  </div>
+</div></nav>
+
+<!-- INICIO -->
+<section id="v-home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>A Retrospectiva te mostrou o seu Outro eu. Agora ache ele de verdade.</h1>
+      <p>Coloque os seus dados e o que apareceu sobre o seu Outro eu. A gente cruza tudo e mostra quem pode ser. Se os dois toparem, abre um chat aqui no site.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" data-go="s1" id="btnComecar">Começar a busca</button>
+        <button class="btn ghost hide" data-acao="compartilhar" style="border-color:#1b0f0d;color:#1b0f0d" id="btnShareHome">Mandar pros amigos</button>
+      </div>
+      <div class="conta hide" id="conta"></div>
+    </div>
+    <div class="fig"><svg viewBox="0 0 400 400" aria-hidden="true">
+      <defs><radialGradient id="g1" cx="40%" cy="35%"><stop offset="0" stop-color="#3a2621"/><stop offset="1" stop-color="#120a08"/></radialGradient></defs>
+      <ellipse cx="200" cy="370" rx="160" ry="14" fill="#1b0f0d" opacity=".18"/>
+      <circle cx="145" cy="190" r="125" fill="url(#g1)"/>
+      <circle cx="145" cy="190" r="100" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+      <circle cx="145" cy="190" r="80" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+      <circle cx="145" cy="190" r="44" fill="#fff6f1"/><text x="145" y="196" text-anchor="middle" font-family="Unbounded" font-size="16" font-weight="800" fill="#1b0f0d">VOCÊ</text>
+      <g id="disc2"><circle cx="248" cy="220" r="125" fill="#2340ff" fill-opacity=".92"/>
+        <circle cx="248" cy="220" r="100" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+        <circle cx="248" cy="220" r="80" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+        <path d="M170 140 a125 125 0 0 1 60 -40" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <circle cx="248" cy="220" r="44" fill="#ffd9cf"/><text x="248" y="226" text-anchor="middle" font-family="Unbounded" font-size="13" font-weight="800" fill="#1b0f0d">OUTRO EU</text>
+      <rect x="150" y="290" width="104" height="48" rx="24" fill="#fff6f1"/><text x="202" y="322" text-anchor="middle" font-family="Unbounded" font-size="22" font-weight="800" fill="#1b0f0d">?%</text>
+    </svg></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>Como funciona</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Você</h3><p>Idade, cidade, signo e o que você mais escuta.</p></div>
+      <div class="step"><b>2</b><h3>Seu Outro eu</h3><p>Copie o que a Retrospectiva mostrou: idade, signo, horário, gosto.</p></div>
+      <div class="step"><b>3</b><h3>Achou?</h3><p>Mande um pedido. Se a pessoa aceitar, vocês conversam pelo chat do site.</p></div>
+    </div>
+    <div class="safe">
+      <div><h3>Chat só com os dois aceitando</h3><p>Ninguém fala com você sem você aceitar o pedido.</p></div>
+      <div><h3>Não passe contato pra estranho</h3><p>Instagram, WhatsApp, e-mail, endereço e Pix ficam com você. Converse pelo site.</p></div>
+      <div><h3>Só maiores de 18</h3><p>Viu algo estranho, perfil falso ou alguém que parece menor? Toque em Denunciar.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- PASSO 1: VOCE -->
+<section id="v-s1" class="band hide"><div class="wrap">
+  <div class="prog"><span class="on"></span><span></span><span></span></div>
+  <div class="panel">
+    <h2>Primeiro, você</h2>
+    <p class="note">É assim que o seu Outro eu vai achar você também. Não coloque seu nome completo nem contato aqui.</p>
+    <div class="grid2">
+      <div class="field"><label for="eNome">Apelido</label><input id="eNome" maxlength="30" placeholder="Ex.: praboca" autocomplete="off"></div>
+      <div class="field"><label for="eIdade">Idade</label><input id="eIdade" type="number" inputmode="numeric" min="18" max="99"></div>
+      <div class="field"><label for="eCidade">Cidade</label><input id="eCidade" maxlength="50" placeholder="Ex.: Viamão"></div>
+      <div class="field"><label for="eUf">Estado</label><select id="eUf"></select></div>
+      <div class="field"><label for="eSigno">Signo</label><select id="eSigno"></select></div>
+      <div class="field"><label for="eHora">Horário que você mais ouve <small>(tá na sua Retrospectiva)</small></label><select id="eHora"></select></div>
+      <div class="field"><label for="eAno">Entrou no Spotify em <small>(ano)</small></label><input id="eAno" type="number" inputmode="numeric" min="2008" max="2026" placeholder="Ex.: 2019"></div>
+    </div>
+    <div class="field"><label>Gosto musical <small>(até 4)</small></label><div class="chips" id="eGostos"></div></div>
+    <div class="field"><label for="eArt">Artistas que você mais ouviu <small>(opcional)</small></label><input id="eArt" maxlength="120" placeholder="Ex.: Matuê, BK, Veigh"></div>
+    <div class="field"><label class="check"><input type="checkbox" id="eOk"> <span>Tenho 18 anos ou mais, li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="termos.html#privacidade" target="_blank">Política de Privacidade</a>, e aceito aparecer na busca com apelido, idade, cidade, signo e gosto musical. Posso apagar tudo quando quiser.</span></label></div>
+    <div class="erro hide" id="erro1"></div>
+    <div class="row"><button class="btn ghost" data-go="home">Voltar</button><button class="btn" data-acao="passo2">Próximo</button></div>
+  </div>
+</div></section>
+
+<!-- PASSO 2: OUTRO EU -->
+<section id="v-s2" class="band hide"><div class="wrap">
+  <div class="prog"><span class="on"></span><span class="on"></span><span></span></div>
+  <div class="panel">
+    <h2>O que apareceu do seu Outro eu?</h2>
+    <p class="note">Abra a Retrospectiva e copie daqui. O que não apareceu, deixe em branco.</p>
+    <div class="grid2">
+      <div class="field"><label for="oIdade">Idade</label><input id="oIdade" type="number" inputmode="numeric" min="18" max="99"></div>
+      <div class="field"><label for="oSigno">Signo</label><select id="oSigno"></select></div>
+      <div class="field"><label for="oHora">Horário que mais ouve</label><select id="oHora"></select></div>
+      <div class="field"><label for="oAno">Entrou no Spotify em</label><input id="oAno" type="number" inputmode="numeric" min="2008" max="2026"></div>
+      <div class="field"><label for="oUf">Estado <small>(se apareceu)</small></label><select id="oUf"></select></div>
+      <div class="field"><label for="oCidade">Cidade <small>(se apareceu)</small></label><input id="oCidade" maxlength="50"></div>
+    </div>
+    <div class="field"><label>Gosto musical dele(a)</label><div class="chips" id="oGostos"></div></div>
+    <div class="erro hide" id="erro2"></div>
+    <div class="row"><button class="btn ghost" data-go="s1">Voltar</button><button class="btn" data-acao="procurar" id="btnProcurar">Procurar meu Outro eu</button></div>
+  </div>
+</div></section>
+
+<!-- RESULTADOS -->
+<section id="v-res" class="band hide"><div class="wrap">
+  <div class="prog"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+  <div class="topo"><h2 id="resTit">Procurando...</h2><p class="note" id="resSub"></p></div>
+  <div class="res" id="lista"></div>
+  <div class="row" style="max-width:760px;margin:20px auto 0"><button class="btn ghost" data-go="s2">Mudar os dados</button><button class="btn alt" data-acao="compartilhar">Mandar pros amigos</button></div>
+</div></section>
+
+<!-- CONVERSAS E PEDIDOS -->
+<section id="v-ped" class="band hide"><div class="wrap">
+  <div class="topo"><h2>Conversas</h2><p class="note">Seus matches, os pedidos que chegaram e os que você mandou.</p></div>
+  <div class="sub"><h3>Matches</h3></div><div class="res" id="matches"></div>
+  <div class="sub"><h3>Pedidos recebidos</h3></div><div class="res" id="recebidos"></div>
+  <div class="sub"><h3>Pedidos enviados</h3></div><div class="res" id="enviados"></div>
+</div></section>
+
+<!-- CHAT -->
+<section id="v-chat" class="band hide" style="padding-block:16px"><div class="wrap">
+  <div class="chat">
+    <div class="chat-top">
+      <button class="btn ghost" data-go="ped" style="min-height:40px;padding:8px 14px">Voltar</button>
+      <h3 id="chatNome">Chat</h3>
+      <button class="den" id="chatDen">Denunciar</button>
+    </div>
+    <div class="denbox hide" id="chatDenBox" style="margin:0;border-radius:0"><b>Qual o problema?</b><div class="chips" id="chatMotivos"></div></div>
+    <div class="cuidado"><b>Cuidado:</b> não passe Instagram, WhatsApp, telefone, e-mail, endereço ou Pix pra quem você não conhece. Ninguém da equipe lê as conversas; uma conversa só é aberta se um de vocês denunciar.</div>
+    <div class="msgs" id="msgs"></div>
+    <div class="alerta hide" id="alerta"><b>Isso parece um contato.</b> Você conhece mesmo essa pessoa? Passar contato pra estranho é arriscado.
+      <div class="chips"><button class="chip" data-acao="mandaMesmo">Mandar mesmo assim</button><button class="chip on" data-acao="naoManda">Não mandar</button></div></div>
+    <div class="erro hide" id="erroChat" style="margin:0 10px 8px"></div>
+    <form class="envia" id="formChat"><textarea id="txt" rows="1" maxlength="500" placeholder="Escreva uma mensagem"></textarea><button class="btn" type="submit">Enviar</button></form>
+  </div>
+</div></section>
+
+<!-- APAGAR -->
+<section id="v-apagar" class="band hide"><div class="wrap">
+  <div class="panel">
+    <h2>Apagar meus dados</h2>
+    <p>Isso apaga o seu perfil, os seus pedidos e as suas conversas. Não dá pra desfazer.</p>
+    <div class="erro hide" id="erro3"></div>
+    <div class="row"><button class="btn ghost" data-go="home">Cancelar</button><button class="btn perigo" data-acao="apagar">Apagar tudo</button></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Cadê Meu Outro Eu? · site de fã, não é oficial do Spotify. Só para maiores de 18.</span>
+  <span style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="termos.html">Termos de Uso</a><a href="termos.html#privacidade">Privacidade</a><button class="hide" id="btnApagar" data-go="apagar">Apagar meus dados</button></span>
+</div></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>
+{
+// listas fixas
+const TERMOS_VERSAO="2026-12-02"; // muda aqui se mudar os termos
+const SIGNOS=["Áries","Touro","Gêmeos","Câncer","Leão","Virgem","Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
+const GOSTOS=["Trap","Funk","Rap","Sertanejo","Pagode","Pop","Rock","Eletrônica","Gospel","MPB","Reggaeton","K-pop"];
+const HORAS=["Manhã","Tarde","Noite","Madrugada"];
+const UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+const MOTIVOS=[["menor","Parece menor de 18"],["falso","Perfil falso"],["assedio","Assédio ou ofensa"],["golpe","Pediu dinheiro ou contato"],["outro","Outro motivo"]];
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+const st={sel:{e:[],o:[]},perfil:null,ultima:null,chat:null,ultimoId:0,timer:null,pendente:""};
+
+// liga no supabase (se o config.js tiver certo)
+const cfg=window.CONFIG||{};
+const temCfg=!!(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_URL.includes("COLE_AQUI"));
+const sb=temCfg&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+if(!sb)$("semConfig").classList.remove("hide");
+
+function guarda(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function le(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+// monta os selects
+function opts(id,lista,vazio){$(id).innerHTML=`<option value="">${vazio}</option>`+lista.map(v=>`<option>${v}</option>`).join("")}
+opts("eUf",UFS,"Escolha");opts("oUf",UFS,"Não apareceu");
+opts("eSigno",SIGNOS,"Escolha");opts("oSigno",SIGNOS,"Não apareceu");
+opts("eHora",HORAS,"Não sei");opts("oHora",HORAS,"Não apareceu");
+
+function chips(k){$(k==="e"?"eGostos":"oGostos").innerHTML=GOSTOS.map(g=>`<button type="button" class="chip${st.sel[k].includes(g)?" on":""}" data-k="${k}" data-g="${g}">${g}</button>`).join("")}
+chips("e");chips("o");
+
+const num=id=>{const v=parseInt($(id).value,10);return Number.isFinite(v)?v:null};
+function erro(id,msg){$(id).textContent=msg||"";$(id).classList.toggle("hide",!msg)}
+
+// troca de tela
+const VIEWS={home:"v-home",s1:"v-s1",s2:"v-s2",res:"v-res",ped:"v-ped",chat:"v-chat",apagar:"v-apagar"};
+function show(v){
+  for(const k in VIEWS)$(VIEWS[k]).classList.toggle("hide",k!==v);
+  $("t-home").classList.toggle("on",v==="home");
+  $("t-busca").classList.toggle("on",["s1","s2","res"].includes(v));
+  $("t-ped").classList.toggle("on",v==="ped"||v==="chat");
+  if(v!=="chat"&&st.timer){clearInterval(st.timer);st.timer=null}
+  if(v==="ped")carregaPedidos();
+  if(v==="res"&&st.ultima)procurar(true);
+  window.scrollTo(0,0);
+}
+
+// valida o passo 1
+function validaEu(){
+  const nome=$("eNome").value.trim(),idade=num("eIdade")||0;
+  if(nome.length<2)return "Coloque um apelido (2 letras ou mais).";
+  if(!idade)return "Coloque a sua idade.";
+  if(idade<18)return "O site é só pra maiores de 18.";
+  if(idade>99)return "Confere a idade aí.";
+  if($("eCidade").value.trim().length<2)return "Coloque a sua cidade.";
+  if(!$("eUf").value)return "Escolha o seu estado.";
+  if(!$("eSigno").value)return "Escolha o seu signo.";
+  const ano=num("eAno");if(ano&&(ano<2008||ano>2026))return "O ano tem que ser entre 2008 e 2026.";
+  if(!st.sel.e.length)return "Escolha pelo menos 1 gosto musical.";
+  if(!$("eOk").checked)return "Marque que você tem 18+ e aceita os termos.";
+  return "";
+}
+
+// pega o que foi preenchido do outro eu
+function dadosOutro(){
+  const ano=num("oAno");
+  return {p_idade:num("oIdade"),p_signo:$("oSigno").value||null,p_cidade:$("oCidade").value.trim()||null,p_uf:$("oUf").value||null,
+    p_hora:$("oHora").value||null,p_ano:ano&&ano>=2008&&ano<=2026?ano:null,p_gostos:st.sel.o.slice()};
+}
+
+// salva o perfil
+async function salvaPerfil(){
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    const r=await sb.auth.signInAnonymously();
+    if(r.error)throw new Error("Não deu pra entrar agora. Tente de novo daqui a pouco.");
+    session=r.data.session;
+  }
+  const uid=session.user.id,ano=num("eAno");
+  const perfil={id:uid,apelido:$("eNome").value.trim(),idade:num("eIdade"),cidade:$("eCidade").value.trim(),uf:$("eUf").value,
+    signo:$("eSigno").value,hora:$("eHora").value||null,ano:ano||null,gostos:st.sel.e.slice(),
+    artistas:$("eArt").value.trim()||null,busca:dadosOutro(),maior_declarado:true,termos_versao:TERMOS_VERSAO};
+  const r1=await sb.from("perfis").upsert(perfil);
+  if(r1.error)throw new Error("Não deu pra salvar o seu perfil. Confere os dados.");
+  const {data:eu}=await sb.from("perfis").select("oculto").eq("id",uid).maybeSingle();
+  perfil.oculto=!!(eu&&eu.oculto);
+  st.perfil=perfil;
+  logado(true);
+}
+
+function cor(p){return p>=85?"#ff5a3c":p>=65?"#ff9b85":"#ffd9cf"}
+function porque(p,o){
+  const w=[];
+  if(o.p_idade&&p.idade===o.p_idade)w.push("mesma idade");
+  if(o.p_signo&&p.signo===o.p_signo)w.push("mesmo signo");
+  if(o.p_hora&&p.hora===o.p_hora)w.push("ouve de "+o.p_hora.toLowerCase());
+  if(o.p_ano&&p.ano===o.p_ano)w.push("entrou em "+o.p_ano);
+  const com=(p.gostos||[]).filter(g=>o.p_gostos.includes(g));if(com.length)w.push("curte "+com.join(", "));
+  if(o.p_cidade&&String(p.cidade).toLowerCase()===o.p_cidade.toLowerCase())w.push("mesma cidade");
+  else if(o.p_uf&&p.uf===o.p_uf)w.push("mesmo estado");
+  return w;
+}
+const btnChat=(id,nome)=>`<button class="btn alt" data-chat="${esc(id)}" data-nome="${esc(nome)}">Abrir chat</button>`;
+
+// busca de verdade no banco
+async function procurar(soRecarregar){
+  if(!sb)return;
+  if(!soRecarregar){
+    const o=dadosOutro();
+    if(!o.p_idade&&!o.p_signo&&!o.p_hora&&!o.p_ano&&!o.p_gostos.length&&!o.p_uf)return erro("erro2","Preencha pelo menos uma coisa do seu Outro eu.");
+    erro("erro2","");$("btnProcurar").disabled=true;$("btnProcurar").textContent="Procurando...";
+    try{await salvaPerfil()}catch(e){erro("erro2",e.message);$("btnProcurar").disabled=false;$("btnProcurar").textContent="Procurar meu Outro eu";return}
+    $("btnProcurar").disabled=false;$("btnProcurar").textContent="Procurar meu Outro eu";
+    st.ultima=o;show("res");return;
+  }
+  const o=st.ultima;
+  $("resTit").textContent="Procurando...";$("resSub").textContent="";$("lista").innerHTML="";
+  if(st.perfil&&st.perfil.oculto){$("resTit").textContent="Seu perfil está em análise";$("resSub").textContent="Alguém denunciou o seu perfil. Enquanto a gente confere, ele fica fora da busca.";return}
+  const {data,error}=await sb.rpc("buscar_outro_eu",o);
+  if(error){$("resTit").textContent="Deu erro na busca";$("resSub").textContent="Tente de novo daqui a pouco.";return}
+  const lista=(data||[]).filter(p=>p.pct>0);
+  $("resTit").textContent=!lista.length?"Ainda não achamos":lista[0].pct>=85?"Achamos gente muito parecida":"Achamos gente parecida";
+  $("resSub").textContent=lista.length?"Quanto maior a %, mais bate com o seu Outro eu.":"";
+  if(!lista.length){$("lista").innerHTML=`<div class="empty">Ainda tem pouca gente aqui. Mande o site pros amigos e volte mais tarde: o seu Outro eu pode entrar a qualquer hora.</div>`;return}
+  $("lista").innerHTML=lista.map((p,ix)=>{
+    let acao;
+    if(p.status==="aceito")acao=`<p class="sent">Deu match!</p>${btnChat(p.id,p.apelido)}`;
+    else if(p.status)acao=`<span class="sent">Pedido enviado. Se a pessoa aceitar, o chat abre.</span>`;
+    else acao=`<button class="btn${ix===0?"":" ghost"}" data-pedir="${esc(p.id)}">É você? Mandar pedido</button>`;
+    const w=porque(p,o);
+    return `<div class="card${ix===0?" top":""}">
+      <div class="pct" style="background:${cor(p.pct)}">${Number(p.pct)}%</div>
+      <div><h3>${esc(p.apelido)}${ix===0?'<span class="tag">Mais provável</span>':""}</h3>
+      <div class="meta">${Number(p.idade)} anos · ${esc(p.cidade)}${p.uf?" - "+esc(p.uf):""} · ${esc(p.signo)}</div>
+      <div class="mini">${(p.gostos||[]).map(g=>`<span>${esc(g)}</span>`).join("")}${p.hora?`<span>ouve de ${esc(p.hora.toLowerCase())}</span>`:""}${p.ano?`<span>no Spotify desde ${Number(p.ano)}</span>`:""}</div>
+      ${w.length?`<p class="why"><b>Bate:</b> ${esc(w.join(" · "))}</p>`:""}
+      ${acao}${denuncia(p.id)}</div></div>`}).join("");
+}
+
+// botão de denunciar + motivos
+function motivosHtml(id){return MOTIVOS.map(([k,t])=>`<button class="chip" data-mot="${esc(id)}|${k}">${t}</button>`).join("")}
+function denuncia(id){
+  return `<div><button class="den" data-den="${esc(id)}">Denunciar</button>
+  <div class="denbox hide" id="den-${esc(id)}"><b>Qual o problema?</b><div class="chips">${motivosHtml(id)}</div></div></div>`;
+}
+async function denunciar(id,motivo,btn){
+  btn.disabled=true;
+  const {error}=await sb.rpc("denunciar",{p_para:id,p_motivo:motivo});
+  if(error){btn.disabled=false;btn.textContent="Erro, tente de novo";return}
+  if(st.chat===id){show("ped");return}
+  const card=btn.closest(".card");
+  if(card)card.outerHTML=`<div class="empty">Denúncia enviada. Você não vai mais ver essa pessoa. Obrigado por ajudar!</div>`;
+}
+
+async function pedir(id,btn){
+  btn.disabled=true;btn.textContent="Enviando...";
+  const {error}=await sb.rpc("enviar_pedido",{p_para:id});
+  if(error){btn.disabled=false;btn.textContent=error.message||"Erro, tente de novo";return}
+  procurar(true);
+}
+
+function cardPedido(p){
+  let acao;
+  if(p.status==="aceito")acao=btnChat(p.outro,p.apelido);
+  else if(p.status==="recusado")acao=`<span class="note">Você recusou. A pessoa não fica sabendo.</span>`;
+  else if(p.tipo==="recebido")acao=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-resp="${Number(p.pid)}|1">Aceitar</button><button class="btn ghost" data-resp="${Number(p.pid)}|0">Recusar</button></div>`;
+  else acao=`<span class="note">Esperando a resposta.</span>`;
+  return `<div class="card"><div class="pct" style="background:#ffd9cf">${p.status==="aceito"?"✓":"?"}</div><div>
+    <h3>${esc(p.apelido)}</h3><div class="meta">${Number(p.idade)} anos · ${esc(p.cidade)} · ${esc(p.signo)}</div>
+    <div class="mini">${(p.gostos||[]).map(g=>`<span>${esc(g)}</span>`).join("")}</div>
+    ${p.tipo==="recebido"&&p.status==="pendente"?'<p class="why">Acha que você é o Outro eu dela.</p>':""}${acao}${denuncia(p.outro)}</div></div>`;
+}
+
+async function carregaPedidos(){
+  if(!sb)return;
+  for(const id of ["matches","recebidos","enviados"])$(id).innerHTML=`<div class="empty">Carregando...</div>`;
+  const {data,error}=await sb.rpc("meus_pedidos");
+  if(error){$("matches").innerHTML=`<div class="empty">Não deu pra carregar. Tente de novo.</div>`;$("recebidos").innerHTML=$("enviados").innerHTML="";return}
+  const todos=data||[],vistos=new Set();
+  const mat=todos.filter(p=>p.status==="aceito"&&!vistos.has(p.outro)&&vistos.add(p.outro));
+  const rec=todos.filter(p=>p.tipo==="recebido"&&p.status!=="aceito");
+  const env=todos.filter(p=>p.tipo==="enviado"&&p.status!=="aceito");
+  $("matches").innerHTML=mat.length?mat.map(cardPedido).join(""):`<div class="empty">Nenhum match ainda.</div>`;
+  $("recebidos").innerHTML=rec.length?rec.map(cardPedido).join(""):`<div class="empty">Ninguém mandou pedido ainda.</div>`;
+  $("enviados").innerHTML=env.length?env.map(cardPedido).join(""):`<div class="empty">Você ainda não mandou pedido.</div>`;
+  contaPendentes(rec.filter(p=>p.status==="pendente").length);
+}
+function contaPendentes(n){$("nPed").textContent=n;$("nPed").classList.toggle("hide",!n)}
+
+// ===== CHAT =====
+function horaMsg(t){const d=new Date(t);return d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+function abreChat(id,nome){
+  st.chat=id;st.ultimoId=0;$("chatNome").textContent=nome;$("msgs").innerHTML="";
+  $("chatMotivos").innerHTML=motivosHtml(id);$("chatDenBox").classList.add("hide");
+  $("alerta").classList.add("hide");erro("erroChat","");$("txt").value="";
+  show("chat");buscaMsgs();
+  st.timer=setInterval(buscaMsgs,4000); // olha se chegou msg nova a cada 4s
+}
+async function buscaMsgs(){
+  if(!st.chat)return;
+  const alvo=st.chat;
+  const {data,error}=await sb.rpc("ler_mensagens",{p_outro:alvo,p_depois:st.ultimoId});
+  if(alvo!==st.chat)return;
+  if(error){erro("erroChat","Problema pra carregar as mensagens.");return}
+  const novas=(data||[]).filter(m=>m.id>st.ultimoId);
+  if(!novas.length){if(!st.ultimoId&&!$("msgs").children.length)$("msgs").innerHTML=`<p class="note" id="msgVazio" style="text-align:center">Diga oi! Lembre: nada de passar contato pra quem você não conhece.</p>`;return}
+  const v=$("msgVazio");if(v)v.remove();
+  const box=$("msgs"),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.insertAdjacentHTML("beforeend",novas.map(m=>`<div class="msg ${m.minha?"eu":"ele"}">${esc(m.texto)}<small>${horaMsg(m.criado_em)}</small></div>`).join(""));
+  st.ultimoId=novas[novas.length-1].id;
+  if(noFim||novas.some(m=>m.minha))box.scrollTop=box.scrollHeight;
+}
+// parece contato? (telefone, e-mail, @, insta, zap...)
+function pareceContato(t){
+  const s=t.toLowerCase();
+  return /\d[\d\s().-]{7,}\d/.test(s)||/[\w.+-]+@[\w-]+\.[\w.]+/.test(s)||/(^|\s)@[a-z0-9._]{3,}/.test(s)||/\b(insta|instagram|whats|whatsapp|zap|wpp|telegram|discord|pix|meu n[uú]mero|me chama no|me add)\b/.test(s);
+}
+async function mandaMsg(texto){
+  erro("erroChat","");
+  const {error}=await sb.rpc("enviar_mensagem",{p_para:st.chat,p_texto:texto});
+  if(error){erro("erroChat",error.message||"Não deu pra enviar.");return false}
+  $("txt").value="";await buscaMsgs();return true;
+}
+$("formChat").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const t=$("txt").value.trim();if(!t)return;
+  if(pareceContato(t)){st.pendente=t;$("alerta").classList.remove("hide");return}
+  mandaMsg(t);
+});
+$("txt").addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.shiftKey&&window.matchMedia("(pointer:fine)").matches){ev.preventDefault();$("formChat").requestSubmit()}});
+
+async function compartilhar(btn){
+  const url=location.origin+"/",txt="A Retrospectiva me mostrou meu Outro eu. Bora achar o seu:";
+  try{if(navigator.share){await navigator.share({title:"Cadê Meu Outro Eu?",text:txt,url});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(txt+" "+url);btn.textContent="Link copiado!"}catch(e){btn.textContent=url}
+}
+
+async function apagar(btn){
+  btn.disabled=true;btn.textContent="Apagando...";
+  const {error}=await sb.rpc("apagar_meus_dados");
+  if(error){erro("erro3","Não deu pra apagar. Tente de novo.");btn.disabled=false;btn.textContent="Apagar tudo";return}
+  await sb.auth.signOut();
+  location.reload();
+}
+
+function logado(sim){
+  $("t-ped").classList.toggle("hide",!sim);$("btnApagar").classList.toggle("hide",!sim);
+  $("btnComecar").textContent=sim?"Ver minha busca":"Começar a busca";
+}
+
+// cliques
+document.addEventListener("click",ev=>{
+  const c=ev.target.closest(".chip[data-k]");
+  if(c){const k=c.dataset.k,g=c.dataset.g,a=st.sel[k];
+    if(a.includes(g))a.splice(a.indexOf(g),1);else if(a.length<4)a.push(g);chips(k);return}
+  const go=ev.target.closest("[data-go]");
+  if(go){let v=go.dataset.go;if(v==="s1"&&go.id==="btnComecar"&&st.perfil&&st.ultima)v="res";if(v!=="chat")st.chat=null;show(v);return}
+  const a=ev.target.closest("[data-acao]");
+  if(a){const x=a.dataset.acao;
+    if(x==="sou18"){guarda("idade18","sim");$("portao").classList.add("hide")}
+    if(x==="nao18"){guarda("idade18","nao");$("msgNao18").textContent="Que pena! Esse site é só pra maiores de 18."}
+    if(x==="passo2"){const m=validaEu();erro("erro1",m);if(!m)show("s2")}
+    if(x==="procurar")procurar(false);
+    if(x==="compartilhar")compartilhar(a);
+    if(x==="apagar")apagar(a);
+    if(x==="mandaMesmo"){$("alerta").classList.add("hide");mandaMsg(st.pendente)}
+    if(x==="naoManda"){$("alerta").classList.add("hide");st.pendente=""}
+    return}
+  if(ev.target.id==="chatDen"){$("chatDenBox").classList.toggle("hide");return}
+  const ch=ev.target.closest("[data-chat]");if(ch){abreChat(ch.dataset.chat,ch.dataset.nome);return}
+  const dn=ev.target.closest("[data-den]");if(dn){$("den-"+dn.dataset.den).classList.toggle("hide");return}
+  const mt=ev.target.closest("[data-mot]");if(mt){const i=mt.dataset.mot.lastIndexOf("|");denunciar(mt.dataset.mot.slice(0,i),mt.dataset.mot.slice(i+1),mt);return}
+  const p=ev.target.closest("[data-pedir]");if(p){pedir(p.dataset.pedir,p);return}
+  const r=ev.target.closest("[data-resp]");
+  if(r){const [id,v]=r.dataset.resp.split("|");r.disabled=true;
+    sb.rpc("responder_pedido",{p_id:Number(id),p_aceitar:v==="1"}).then(carregaPedidos);return}
+});
+
+// quando abre: portão de idade, contador e, se já tem perfil, preenche tudo
+async function iniciar(){
+  if(le("idade18")!=="sim"){$("portao").classList.remove("hide");if(le("idade18")==="nao")$("msgNao18").textContent="Que pena! Esse site é só pra maiores de 18."}
+  if(navigator.share||navigator.clipboard)$("btnShareHome").classList.remove("hide");
+  if(!sb)return;
+  sb.rpc("contar_pessoas").then(({data})=>{if(data>=20){$("conta").textContent=data.toLocaleString("pt-BR")+" pessoas já estão procurando";$("conta").classList.remove("hide")}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return;
+  const {data:p}=await sb.from("perfis").select("*").eq("id",session.user.id).maybeSingle();
+  if(!p)return;
+  $("eNome").value=p.apelido;$("eIdade").value=p.idade;$("eCidade").value=p.cidade;$("eUf").value=p.uf||"";
+  $("eSigno").value=p.signo;$("eHora").value=p.hora||"";$("eAno").value=p.ano||"";$("eArt").value=p.artistas||"";
+  $("eOk").checked=true;st.sel.e=(p.gostos||[]).slice();chips("e");
+  const b=p.busca||{};
+  $("oIdade").value=b.p_idade||"";$("oSigno").value=b.p_signo||"";$("oHora").value=b.p_hora||"";
+  $("oAno").value=b.p_ano||"";$("oUf").value=b.p_uf||"";$("oCidade").value=b.p_cidade||"";
+  st.sel.o=(b.p_gostos||[]).slice();chips("o");
+  st.perfil=p;if(p.busca)st.ultima=dadosOutro();
+  logado(true);
+  const {data:peds}=await sb.rpc("meus_pedidos");
+  contaPendentes((peds||[]).filter(x=>x.tipo==="recebido"&&x.status==="pendente").length);
+}
+iniciar();
+}
+</script>
+</body>
+</html>

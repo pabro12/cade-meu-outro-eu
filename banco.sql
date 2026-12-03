@@ -1,5 +1,6 @@
--- Cadê Meu Outro Eu? - banco de dados (versão só pra maiores de 18)
+-- Cadê Meu Outro Eu? - banco de dados (versão só pra maiores de 18, com países)
 -- roda tudo de uma vez no SQL Editor do Supabase
+-- pode rodar de novo sem medo: não apaga nada, só atualiza
 
 -- ============ TABELAS ============
 
@@ -8,8 +9,10 @@ create table if not exists public.perfis (
   id uuid primary key references auth.users(id) on delete cascade,
   apelido text not null check (char_length(apelido) between 2 and 30),
   idade int not null check (idade between 18 and 99),
-  cidade text not null check (char_length(cidade) between 2 and 60),
-  uf text check (uf ~ '^[A-Z]{2}$'),
+  pais text not null default 'BR' check (pais ~ '^[A-Z]{2}$'),
+  uf text check (char_length(uf) <= 12),          -- código do estado/região
+  estado_nome text check (char_length(estado_nome) <= 80),
+  cidade text not null check (char_length(cidade) between 2 and 80),
   signo text not null check (signo in ('Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes')),
   hora text check (hora in ('Manhã','Tarde','Noite','Madrugada')),
   ano int check (ano between 2008 and 2026),
@@ -24,6 +27,19 @@ create table if not exists public.perfis (
   oculto boolean not null default false,
   criado_em timestamptz not null default now()
 );
+
+-- atualização (países): se a tabela já existia, ajeita as colunas
+alter table public.perfis add column if not exists pais text not null default 'BR';
+alter table public.perfis add column if not exists estado_nome text;
+alter table public.perfis drop constraint if exists perfis_uf_check;
+alter table public.perfis add constraint perfis_uf_check check (char_length(uf) <= 12);
+alter table public.perfis drop constraint if exists perfis_pais_check;
+alter table public.perfis add constraint perfis_pais_check check (pais ~ '^[A-Z]{2}$');
+alter table public.perfis drop constraint if exists perfis_estado_nome_check;
+alter table public.perfis add constraint perfis_estado_nome_check check (char_length(estado_nome) <= 80);
+alter table public.perfis drop constraint if exists perfis_cidade_check;
+alter table public.perfis add constraint perfis_cidade_check check (char_length(cidade) between 2 and 80);
+create index if not exists perfis_pais_idx on public.perfis (pais, uf);
 
 -- pedidos de "é você?"
 create table if not exists public.pedidos (
@@ -105,13 +121,20 @@ as $$
 $$;
 revoke execute on function public.bloqueado(uuid, uuid) from public, anon, authenticated;
 
+-- tira acento e deixa minúsculo (pra "São Paulo" = "sao paulo")
+create or replace function public.sem_acento(t text)
+returns text language sql immutable
+as $$ select lower(btrim(translate(coalesce(t,''),
+  'ÁÀÂÃÄÅáàâãäåÉÈÊËéèêëÍÌÎÏíìîïÓÒÔÕÖóòôõöÚÙÛÜúùûüÇçÑñ',
+  'AAAAAAaaaaaaEEEEeeeeIIIIiiiiOOOOOoooooUUUUuuuuCcNn'))) $$;
+
 -- busca: dá nota pra cada pessoa
 drop function if exists public.buscar_outro_eu(int, text, text, text, text, int, text[]);
-drop function if exists public.meus_pedidos();
+drop function if exists public.buscar_outro_eu(int, text, text, text, text, text, int, text[]);
 create or replace function public.buscar_outro_eu(
-  p_idade int, p_signo text, p_cidade text, p_uf text, p_hora text, p_ano int, p_gostos text[]
+  p_idade int, p_signo text, p_pais text, p_uf text, p_cidade text, p_hora text, p_ano int, p_gostos text[]
 )
-returns table (id uuid, apelido text, idade int, cidade text, uf text, signo text, hora text, ano int, gostos text[], pct int, status text)
+returns table (id uuid, apelido text, idade int, pais text, uf text, estado_nome text, cidade text, signo text, hora text, ano int, gostos text[], pct int, status text)
 language sql stable security definer set search_path = public
 as $$
   with eu as (
@@ -127,8 +150,12 @@ as $$
       + (case when coalesce(cardinality(p_gostos),0) > 0
               then 20.0 * (select count(*) from unnest(p.gostos) g where g = any(p_gostos)) / cardinality(p_gostos)
               else 0 end)
-      + (case when coalesce(p_cidade,'') <> '' and lower(p.cidade) = lower(p_cidade) then 10
-              when coalesce(p_uf,'') <> '' and p.uf = p_uf then 7 else 0 end) as pts
+      -- lugar: mesma cidade 10, mesmo estado 7, mesmo país 4
+      + (case when coalesce(p_cidade,'') <> '' and p.pais = coalesce(nullif(p_pais,''), p.pais)
+                   and public.sem_acento(p.cidade) = public.sem_acento(p_cidade) then 10
+              when coalesce(p_uf,'') <> '' and p.pais = coalesce(nullif(p_pais,''), p.pais) and p.uf = p_uf then 7
+              when coalesce(p_pais,'') <> '' and p.pais = p_pais then 4
+              else 0 end) as pts
     from public.perfis p
     cross join eu
     where p.id <> eu.id
@@ -142,9 +169,9 @@ as $$
          + (case when coalesce(p_hora,'') <> '' then 15 else 0 end)
          + (case when p_ano is not null then 10 else 0 end)
          + (case when coalesce(cardinality(p_gostos),0) > 0 then 20 else 0 end)
-         + (case when coalesce(p_cidade,'') <> '' or coalesce(p_uf,'') <> '' then 10 else 0 end) as mx
+         + (case when coalesce(p_pais,'') <> '' or coalesce(p_uf,'') <> '' or coalesce(p_cidade,'') <> '' then 10 else 0 end) as mx
   )
-  select c.id, c.apelido, c.idade, c.cidade, c.uf, c.signo, c.hora, c.ano, c.gostos,
+  select c.id, c.apelido, c.idade, c.pais, c.uf, c.estado_nome, c.cidade, c.signo, c.hora, c.ano, c.gostos,
          (case when m.mx > 0 then round(c.pts * 100.0 / m.mx) else 0 end)::int as pct,
          (case when exists (select 1 from public.pedidos x where x.de = c.id and x.para = auth.uid() and x.status = 'aceito')
                then 'aceito' else pe.status end) as status
@@ -199,27 +226,26 @@ as $$
 $$;
 
 -- lista de pedidos (recebidos e enviados)
+drop function if exists public.meus_pedidos();
 create or replace function public.meus_pedidos()
-returns table (pid bigint, tipo text, outro uuid, apelido text, idade int, cidade text, signo text, gostos text[], status text, criado_em timestamptz)
+returns table (pid bigint, tipo text, outro uuid, apelido text, idade int, pais text, uf text, estado_nome text, cidade text, signo text, gostos text[], status text, criado_em timestamptz)
 language sql stable security definer set search_path = public
 as $$
   select * from (
-    select pe.id, 'recebido'::text, p.id, p.apelido, p.idade, p.cidade || coalesce(' - ' || p.uf, ''), p.signo, p.gostos,
-           pe.status,
-           pe.criado_em
+    select pe.id, 'recebido'::text, p.id, p.apelido, p.idade, p.pais, p.uf, p.estado_nome, p.cidade, p.signo, p.gostos,
+           pe.status, pe.criado_em
       from public.pedidos pe
       join public.perfis p on p.id = pe.de
      where pe.para = auth.uid() and not public.bloqueado(auth.uid(), p.id)
     union all
     -- quem mandou nunca fica sabendo que foi recusado
-    select pe.id, 'enviado'::text, p.id, p.apelido, p.idade, p.cidade || coalesce(' - ' || p.uf, ''), p.signo, p.gostos,
-           (case when pe.status = 'recusado' then 'pendente' else pe.status end),
-           pe.criado_em
+    select pe.id, 'enviado'::text, p.id, p.apelido, p.idade, p.pais, p.uf, p.estado_nome, p.cidade, p.signo, p.gostos,
+           (case when pe.status = 'recusado' then 'pendente' else pe.status end), pe.criado_em
       from public.pedidos pe
       join public.perfis p on p.id = pe.para
      where pe.de = auth.uid() and not public.bloqueado(auth.uid(), p.id)
   ) x
-  order by 10 desc
+  order by 13 desc
   limit 100;
 $$;
 
@@ -312,8 +338,9 @@ as $$ delete from auth.users where id = auth.uid(); $$;
 
 -- pra você moderar: lista de quem tá escondido e por quê
 -- (abre no Table Editor > fila_moderacao; só você vê, não aparece no site)
-create or replace view public.fila_moderacao with (security_invoker = true) as
-select p.id, p.apelido, p.idade, p.cidade, p.uf, p.oculto, p.criado_em,
+drop view if exists public.fila_moderacao;
+create view public.fila_moderacao with (security_invoker = true) as
+select p.id, p.apelido, p.idade, p.pais, p.uf, p.cidade, p.oculto, p.criado_em,
        count(d.id) as denuncias,
        string_agg(distinct d.motivo, ', ') as motivos
   from public.perfis p
@@ -323,7 +350,8 @@ select p.id, p.apelido, p.idade, p.cidade, p.uf, p.oculto, p.criado_em,
 revoke all on public.fila_moderacao from anon, authenticated;
 
 -- conversas entre quem denunciou e quem foi denunciado (pra você ler e decidir)
-create or replace view public.chats_denunciados with (security_invoker = true) as
+drop view if exists public.chats_denunciados;
+create view public.chats_denunciados with (security_invoker = true) as
 select d.id as denuncia, d.motivo, pd.apelido as quem_denunciou, pp.apelido as denunciado, pp.id as denunciado_id,
        pa.apelido as autor, m.texto, m.criado_em
   from public.denuncias d
@@ -335,7 +363,7 @@ select d.id as denuncia, d.motivo, pd.apelido as quem_denunciou, pp.apelido as d
 revoke all on public.chats_denunciados from anon, authenticated;
 
 -- quem pode chamar o quê
-revoke execute on function public.buscar_outro_eu(int, text, text, text, text, int, text[]) from public, anon;
+revoke execute on function public.buscar_outro_eu(int, text, text, text, text, text, int, text[]) from public, anon;
 revoke execute on function public.enviar_pedido(uuid) from public, anon;
 revoke execute on function public.responder_pedido(bigint, boolean) from public, anon;
 revoke execute on function public.meus_pedidos() from public, anon;
@@ -345,7 +373,7 @@ revoke execute on function public.enviar_mensagem(uuid, text) from public, anon;
 revoke execute on function public.ler_mensagens(uuid, bigint) from public, anon;
 grant execute on function public.enviar_mensagem(uuid, text) to authenticated;
 grant execute on function public.ler_mensagens(uuid, bigint) to authenticated;
-grant execute on function public.buscar_outro_eu(int, text, text, text, text, int, text[]) to authenticated;
+grant execute on function public.buscar_outro_eu(int, text, text, text, text, text, int, text[]) to authenticated;
 grant execute on function public.enviar_pedido(uuid) to authenticated;
 grant execute on function public.responder_pedido(bigint, boolean) to authenticated;
 grant execute on function public.meus_pedidos() to authenticated;

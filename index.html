@@ -8,6 +8,8 @@
 <meta property="og:title" content="Cadê Meu Outro Eu?">
 <meta property="og:description" content="A Retrospectiva te mostrou o seu Outro eu. Agora ache ele de verdade.">
 <meta name="theme-color" content="#ff5a3c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='30' r='20' fill='%231b0f0d'/%3E%3Ccircle cx='40' cy='34' r='20' fill='%232340ff' fill-opacity='.92'/%3E%3Ccircle cx='40' cy='34' r='7' fill='%23ffd9cf'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/css/flag-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +60,7 @@ label{display:block;font-weight:700;margin-bottom:6px}
 label small{font-weight:400;color:var(--mut)}
 input,select,textarea{width:100%;font:16px "DM Sans";color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px;min-height:48px}
 textarea{resize:none}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239a7a70' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .check input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
 .field{margin-top:16px}
@@ -103,6 +106,30 @@ textarea{resize:none}
 .envia textarea{min-height:48px;max-height:120px}
 .alerta{margin:0 10px 10px;padding:12px;border-radius:14px;background:var(--coral2);font-size:15px}
 .alerta .chips{margin-top:8px}
+/* seletor de pais/estado/cidade */
+.pk{position:relative}
+.pk-btn{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px "DM Sans",sans-serif;text-align:left;cursor:pointer}
+.pk-btn>span:not(.fi){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-btn .ph{color:var(--mut)}
+.pk-btn svg{margin-left:auto;flex:none;transition:transform .15s}
+.pk.open .pk-btn{border-color:var(--coral)}
+.pk.open .pk-btn svg{transform:rotate(180deg)}
+.pk-btn:disabled{opacity:.55;cursor:default}
+.pk-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pk-pop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(27,15,13,.22);overflow:hidden}
+.pk-q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card)}
+.pk-q:focus-visible{outline:none;border-bottom-color:var(--coral)}
+.pk-list{max-height:290px;overflow-y:auto;padding:6px;overscroll-behavior:contain}
+.pk-g{font-size:13px;color:var(--mut);padding:10px 10px 4px;font-weight:700}
+.pk-o{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;min-height:44px}
+.pk-o.hi{background:var(--coral2)}
+.pk-o.sel::after{content:"";margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--coral);flex:none}
+.pk-o.novo{color:var(--blue);font-weight:700}
+.pk-mais{font-size:14px;color:var(--mut);padding:10px}
+.fi{flex:none;width:1.4em;line-height:1.05em;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.lugar{display:inline-flex;align-items:center;gap:6px}
+.resumo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.resumo span{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
 footer{background:#1b0f0d;color:#f6e2da;padding-block:28px;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px "DM Sans";cursor:pointer}
@@ -141,7 +168,7 @@ footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;bord
   <div class="hero"><div class="wrap">
     <div>
       <h1>A Retrospectiva te mostrou o seu Outro eu. Agora ache ele de verdade.</h1>
-      <p>Coloque os seus dados e o que apareceu sobre o seu Outro eu. A gente cruza tudo e mostra quem pode ser. Se os dois toparem, abre um chat aqui no site.</p>
+      <p>Coloque os seus dados e o que apareceu sobre o seu Outro eu. A gente cruza tudo e mostra quem pode ser, no Brasil ou em qualquer lugar do mundo. Se os dois toparem, abre um chat aqui no site.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn" data-go="s1" id="btnComecar">Começar a busca</button>
         <button class="btn ghost hide" data-acao="compartilhar" style="border-color:#1b0f0d;color:#1b0f0d" id="btnShareHome">Mandar pros amigos</button>
@@ -187,8 +214,9 @@ footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;bord
     <div class="grid2">
       <div class="field"><label for="eNome">Apelido</label><input id="eNome" maxlength="30" placeholder="Ex.: lua.mp3" autocomplete="off"></div>
       <div class="field"><label for="eIdade">Idade</label><input id="eIdade" type="number" inputmode="numeric" min="18" max="99"></div>
-      <div class="field"><label for="eCidade">Cidade</label><input id="eCidade" maxlength="50" placeholder="Ex.: Campinas"></div>
-      <div class="field"><label for="eUf">Estado</label><select id="eUf"></select></div>
+      <div class="field"><label for="ePaisBtn">País</label><div id="ePais"></div></div>
+      <div class="field"><label for="eEstBtn">Estado</label><div id="eEst"></div></div>
+      <div class="field"><label for="eCidBtn">Cidade</label><div id="eCid"></div></div>
       <div class="field"><label for="eSigno">Signo</label><select id="eSigno"></select></div>
       <div class="field"><label for="eHora">Horário que você mais ouve <small>(tá na sua Retrospectiva)</small></label><select id="eHora"></select></div>
       <div class="field"><label for="eAno">Entrou no Spotify em <small>(ano)</small></label><input id="eAno" type="number" inputmode="numeric" min="2008" max="2026" placeholder="Ex.: 2019"></div>
@@ -212,8 +240,11 @@ footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;bord
       <div class="field"><label for="oSigno">Signo</label><select id="oSigno"></select></div>
       <div class="field"><label for="oHora">Horário que mais ouve</label><select id="oHora"></select></div>
       <div class="field"><label for="oAno">Entrou no Spotify em</label><input id="oAno" type="number" inputmode="numeric" min="2008" max="2026"></div>
-      <div class="field"><label for="oUf">Estado <small>(se apareceu)</small></label><select id="oUf"></select></div>
-      <div class="field"><label for="oCidade">Cidade <small>(se apareceu)</small></label><input id="oCidade" maxlength="50"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="oPaisBtn">País <small>(se apareceu)</small></label><div id="oPais"></div></div>
+      <div class="field"><label for="oEstBtn">Estado <small>(se apareceu)</small></label><div id="oEst"></div></div>
+      <div class="field"><label for="oCidBtn">Cidade <small>(se apareceu)</small></label><div id="oCid"></div></div>
     </div>
     <div class="field"><label>Gosto musical dele(a)</label><div class="chips" id="oGostos"></div></div>
     <div class="erro hide" id="erro2"></div>
@@ -224,7 +255,7 @@ footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;bord
 <!-- RESULTADOS -->
 <section id="v-res" class="band hide"><div class="wrap">
   <div class="prog"><span class="on"></span><span class="on"></span><span class="on"></span></div>
-  <div class="topo"><h2 id="resTit">Procurando...</h2><p class="note" id="resSub"></p></div>
+  <div class="topo"><h2 id="resTit">Procurando...</h2><p class="note" id="resSub"></p><div class="resumo" id="resumo"></div></div>
   <div class="res" id="lista"></div>
   <div class="row" style="max-width:760px;margin:20px auto 0"><button class="btn ghost" data-go="s2">Mudar os dados</button><button class="btn alt" data-acao="compartilhar">Mandar pros amigos</button></div>
 </div></section>
@@ -279,7 +310,8 @@ const TERMOS_VERSAO="2026-12-02"; // muda aqui se mudar os termos
 const SIGNOS=["Áries","Touro","Gêmeos","Câncer","Leão","Virgem","Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
 const GOSTOS=["Trap","Funk","Rap","Sertanejo","Pagode","Pop","Rock","Eletrônica","Gospel","MPB","Reggaeton","K-pop"];
 const HORAS=["Manhã","Tarde","Noite","Madrugada"];
-const UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+const PAISES_COD="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+const POPULARES=["BR","PT","US","AR","MX","ES","CL","CO","UY","PY","AO","MZ","GB","FR","DE","IT","JP","CA"];
 const MOTIVOS=[["menor","Parece menor de 18"],["falso","Perfil falso"],["assedio","Assédio ou ofensa"],["golpe","Pediu dinheiro ou contato"],["outro","Outro motivo"]];
 
 const $=id=>document.getElementById(id);
@@ -295,9 +327,117 @@ if(!sb)$("semConfig").classList.remove("hide");
 function guarda(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function le(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
+// nomes dos paises em portugues + bandeira
+const semAc=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+let dn=null;try{dn=new Intl.DisplayNames(["pt-BR"],{type:"region"})}catch(e){}
+const nomePais=c=>{if(!c)return "";try{return (dn&&dn.of(c))||c}catch(e){return c}};
+const bandeira=c=>/^[A-Z]{2}$/.test(c||"")?`<span class="fi fi-${c.toLowerCase()}"></span>`:"";
+const PAISES=PAISES_COD.map(c=>({v:c,t:nomePais(c)})).sort((a,b)=>a.t.localeCompare(b.t,"pt-BR"));
+
+// seletor com busca (pais, estado, cidade)
+const SETA='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function Seletor(el,o){
+  const p={itens:[],v:"",t:"",aberto:false,hi:0,lista:[],total:0,travado:false};
+  el.className="pk";
+  el.innerHTML=`<button type="button" class="pk-btn" id="${o.id}" aria-haspopup="listbox" aria-expanded="false"><span class="pk-val"></span>${SETA}</button><div class="pk-pop hide"><input class="pk-q" type="search" enterkeyhint="done" placeholder="${o.busca}" autocomplete="off" aria-label="${o.busca}"><div class="pk-list" role="listbox"></div></div>`;
+  const btn=el.querySelector(".pk-btn"),pop=el.querySelector(".pk-pop"),q=el.querySelector(".pk-q"),lst=el.querySelector(".pk-list"),val=el.querySelector(".pk-val");
+  function mostra(){
+    if(p.v)val.innerHTML=(o.bandeira?bandeira(p.v):"")+`<span>${esc(p.t)}</span>`;
+    else val.innerHTML=`<span class="ph">${esc(p.travado?o.travadoTxt:o.vazioTxt)}</span>`;
+    val.style.display="contents";
+  }
+  function filtra(){
+    const s=semAc(q.value);let r=[];
+    if(!s){
+      if(o.opcional)r.push({v:"",t:o.vazioTxt});
+      if(o.populares){r=r.concat(o.populares.map(c=>p.itens.find(x=>x.v===c)).filter(Boolean).map(x=>({...x,g:"Mais comuns"})));r=r.concat(p.itens.map(x=>({...x,g:"Todos os países"})))}
+      else r=r.concat(p.itens);
+    }else{
+      const ini=[],meio=[];
+      for(const x of p.itens){const n=semAc(x.t);if(n.startsWith(s))ini.push(x);else if(n.includes(s))meio.push(x)}
+      r=ini.concat(meio);
+      // cidade que não tá na lista: opção de usar o que digitou (vai por último)
+      if(o.livre&&!p.itens.some(x=>semAc(x.t)===s))r.splice(Math.min(r.length,150),0,{v:q.value.trim(),t:q.value.trim(),novo:true});
+    }
+    p.total=r.length;p.lista=r.slice(0,150);p.hi=0;desenha();
+  }
+  function desenha(){
+    let g=null;
+    lst.innerHTML=p.lista.map((x,i)=>{let cab="";if(x.g&&x.g!==g){g=x.g;cab=`<div class="pk-g">${x.g}</div>`}
+      return cab+`<div class="pk-o${i===p.hi?" hi":""}${x.v&&x.v===p.v?" sel":""}${x.novo?" novo":""}" role="option" data-i="${i}">${o.bandeira&&x.v?bandeira(x.v):""}<span>${x.novo?"Usar “"+esc(x.t)+"”":esc(x.t)}</span></div>`}).join("")
+      +(p.total>p.lista.length?`<div class="pk-mais">Digite pra encontrar mais...</div>`:"")
+      +(!p.lista.length?`<div class="pk-mais">${o.livre?"Digite o nome da cidade":"Nada encontrado"}</div>`:"");
+  }
+  function abre(){if(p.travado)return;fechaOutros(el);p.aberto=true;el.classList.add("open");pop.classList.remove("hide");btn.setAttribute("aria-expanded","true");q.value="";filtra();q.focus()}
+  function fecha(){p.aberto=false;el.classList.remove("open");pop.classList.add("hide");btn.setAttribute("aria-expanded","false")}
+  function escolhe(x){p.v=x.v;p.t=x.v?x.t:"";mostra();fecha();btn.focus();o.aoMudar&&o.aoMudar(p.v,p.t)}
+  btn.addEventListener("click",()=>p.aberto?fecha():abre());
+  btn.addEventListener("keydown",e=>{if(e.key==="ArrowDown"&&!p.aberto){e.preventDefault();abre()}});
+  lst.addEventListener("click",e=>{const d=e.target.closest(".pk-o");if(d)escolhe(p.lista[+d.dataset.i])});
+  q.addEventListener("input",filtra);
+  q.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();p.hi=Math.max(0,Math.min(p.lista.length-1,p.hi+(e.key==="ArrowDown"?1:-1)));desenha();const d=lst.querySelector(".hi");d&&d.scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"){e.preventDefault();if(p.lista[p.hi])escolhe(p.lista[p.hi])}
+    else if(e.key==="Escape"){fecha();btn.focus()}
+  });
+  el._fecha=fecha;mostra();
+  return {get v(){return p.v},get t(){return p.t},
+    itens(a){p.itens=a},
+    set(v,t){p.v=v||"";p.t=p.v?(t||p.v):"";mostra()},
+    trava(b){p.travado=b;btn.disabled=b;if(b)fecha();mostra()},
+    visivel(b){el.closest(".field").classList.toggle("hide",!b)}};
+}
+function fechaOutros(exc){document.querySelectorAll(".pk.open").forEach(x=>{if(x!==exc)x._fecha()})}
+document.addEventListener("pointerdown",e=>{document.querySelectorAll(".pk.open").forEach(x=>{if(!x.contains(e.target))x._fecha()})});
+
+// estados e cidades de cada pais (arquivos lugares/XX.json, carrega só quando precisa)
+const cacheLug={};
+async function lugares(c){
+  if(c in cacheLug)return cacheLug[c];
+  try{const r=await fetch("lugares/"+c+".json");cacheLug[c]=r.ok?await r.json():null}catch(e){cacheLug[c]=null}
+  return cacheLug[c];
+}
+// pais -> estado -> cidade
+function Lugar(pre,opcional){
+  const L={dados:null,vez:0};
+  const vz=t=>opcional?"Não apareceu":t;
+  const pais=Seletor($(pre+"Pais"),{id:pre+"PaisBtn",busca:"Buscar país...",vazioTxt:vz("Escolha o país"),opcional,bandeira:true,populares:POPULARES,aoMudar:v=>trocaPais(v)});
+  const est=Seletor($(pre+"Est"),{id:pre+"EstBtn",busca:"Buscar estado...",vazioTxt:vz("Escolha o estado"),travadoTxt:"Escolha o país primeiro",opcional,aoMudar:v=>trocaEst(v)});
+  const cid=Seletor($(pre+"Cid"),{id:pre+"CidBtn",busca:"Buscar ou digitar a cidade...",vazioTxt:vz("Escolha a cidade"),travadoTxt:"Escolha o estado primeiro",opcional,livre:true});
+  pais.itens(PAISES);est.trava(true);cid.trava(true);
+  async function trocaPais(v){
+    const vez=++L.vez;
+    est.set("");cid.set("");est.trava(true);cid.trava(true);est.visivel(true);L.dados=null;
+    if(!v)return;
+    const d=await lugares(v);if(vez!==L.vez)return;
+    L.dados=d;const e=(d&&d.e)||[];
+    if(e.length){est.itens(e.map(x=>({v:x[0],t:x[1]})));est.trava(false)}
+    else{est.visivel(false);cid.itens([]);cid.trava(false)}
+  }
+  function trocaEst(v){
+    cid.set("");
+    if(!v){cid.trava(true);return}
+    const x=((L.dados&&L.dados.e)||[]).find(x=>x[0]===v);
+    cid.itens((x?x[2]:[]).map(c=>({v:c,t:c})));cid.trava(false);
+  }
+  return {
+    get(){return {pais:pais.v,uf:est.v,estado_nome:est.t,cidade:cid.v,temEstados:!!(L.dados&&L.dados.e&&L.dados.e.length)}},
+    async set(d){
+      pais.set(d.pais||"",nomePais(d.pais));await trocaPais(d.pais||"");
+      if(d.uf&&L.dados){est.set(d.uf,d.estado_nome||d.uf);trocaEst(d.uf)}
+      if(d.cidade){cid.set(d.cidade,d.cidade);cid.trava(false)}
+    }
+  };
+}
+const lugarEu=Lugar("e",false),lugarOutro=Lugar("o",true);
+function lugarTxt(p){
+  const est=p.pais==="BR"?p.uf:(p.estado_nome||"");
+  const txt=[p.cidade,est].filter(Boolean).join(", ")+(p.pais?" · "+nomePais(p.pais):"");
+  return `<span class="lugar">${bandeira(p.pais)}${esc(txt)}</span>`;
+}
+
 // monta os selects
 function opts(id,lista,vazio){$(id).innerHTML=`<option value="">${vazio}</option>`+lista.map(v=>`<option>${v}</option>`).join("")}
-opts("eUf",UFS,"Escolha");opts("oUf",UFS,"Não apareceu");
 opts("eSigno",SIGNOS,"Escolha");opts("oSigno",SIGNOS,"Não apareceu");
 opts("eHora",HORAS,"Não sei");opts("oHora",HORAS,"Não apareceu");
 
@@ -327,8 +467,10 @@ function validaEu(){
   if(!idade)return "Coloque a sua idade.";
   if(idade<18)return "O site é só pra maiores de 18.";
   if(idade>99)return "Confere a idade aí.";
-  if($("eCidade").value.trim().length<2)return "Coloque a sua cidade.";
-  if(!$("eUf").value)return "Escolha o seu estado.";
+  const l=lugarEu.get();
+  if(!l.pais)return "Escolha o seu país.";
+  if(l.temEstados&&!l.uf)return "Escolha o seu estado.";
+  if(String(l.cidade).trim().length<2)return "Escolha ou digite a sua cidade.";
   if(!$("eSigno").value)return "Escolha o seu signo.";
   const ano=num("eAno");if(ano&&(ano<2008||ano>2026))return "O ano tem que ser entre 2008 e 2026.";
   if(!st.sel.e.length)return "Escolha pelo menos 1 gosto musical.";
@@ -339,8 +481,10 @@ function validaEu(){
 // pega o que foi preenchido do outro eu
 function dadosOutro(){
   const ano=num("oAno");
-  return {p_idade:num("oIdade"),p_signo:$("oSigno").value||null,p_cidade:$("oCidade").value.trim()||null,p_uf:$("oUf").value||null,
-    p_hora:$("oHora").value||null,p_ano:ano&&ano>=2008&&ano<=2026?ano:null,p_gostos:st.sel.o.slice()};
+  const l=lugarOutro.get();
+  return {p_idade:num("oIdade"),p_signo:$("oSigno").value||null,p_pais:l.pais||null,p_uf:l.uf||null,p_cidade:l.cidade||null,
+    p_hora:$("oHora").value||null,p_ano:ano&&ano>=2008&&ano<=2026?ano:null,p_gostos:st.sel.o.slice(),
+    estado_nome:l.estado_nome||null};
 }
 
 // salva o perfil
@@ -352,7 +496,8 @@ async function salvaPerfil(){
     session=r.data.session;
   }
   const uid=session.user.id,ano=num("eAno");
-  const perfil={id:uid,apelido:$("eNome").value.trim(),idade:num("eIdade"),cidade:$("eCidade").value.trim(),uf:$("eUf").value,
+  const l=lugarEu.get();
+  const perfil={id:uid,apelido:$("eNome").value.trim(),idade:num("eIdade"),pais:l.pais,uf:l.uf||null,estado_nome:l.uf?l.estado_nome:null,cidade:String(l.cidade).trim(),
     signo:$("eSigno").value,hora:$("eHora").value||null,ano:ano||null,gostos:st.sel.e.slice(),
     artistas:$("eArt").value.trim()||null,busca:dadosOutro(),maior_declarado:true,termos_versao:TERMOS_VERSAO};
   const r1=await sb.from("perfis").upsert(perfil);
@@ -371,8 +516,10 @@ function porque(p,o){
   if(o.p_hora&&p.hora===o.p_hora)w.push("ouve de "+o.p_hora.toLowerCase());
   if(o.p_ano&&p.ano===o.p_ano)w.push("entrou em "+o.p_ano);
   const com=(p.gostos||[]).filter(g=>o.p_gostos.includes(g));if(com.length)w.push("curte "+com.join(", "));
-  if(o.p_cidade&&String(p.cidade).toLowerCase()===o.p_cidade.toLowerCase())w.push("mesma cidade");
-  else if(o.p_uf&&p.uf===o.p_uf)w.push("mesmo estado");
+  const mesmoPais=!o.p_pais||p.pais===o.p_pais;
+  if(o.p_cidade&&mesmoPais&&semAc(p.cidade)===semAc(o.p_cidade))w.push("mesma cidade");
+  else if(o.p_uf&&mesmoPais&&p.uf===o.p_uf)w.push("mesmo estado");
+  else if(o.p_pais&&p.pais===o.p_pais)w.push("mesmo país");
   return w;
 }
 const btnChat=(id,nome)=>`<button class="btn alt" data-chat="${esc(id)}" data-nome="${esc(nome)}">Abrir chat</button>`;
@@ -391,7 +538,9 @@ async function procurar(soRecarregar){
   const o=st.ultima;
   $("resTit").textContent="Procurando...";$("resSub").textContent="";$("lista").innerHTML="";
   if(st.perfil&&st.perfil.oculto){$("resTit").textContent="Seu perfil está em análise";$("resSub").textContent="Alguém denunciou o seu perfil. Enquanto a gente confere, ele fica fora da busca.";return}
-  const {data,error}=await sb.rpc("buscar_outro_eu",o);
+  const {estado_nome,...args}=o;
+  resumoBusca(o);
+  const {data,error}=await sb.rpc("buscar_outro_eu",args);
   if(error){$("resTit").textContent="Deu erro na busca";$("resSub").textContent="Tente de novo daqui a pouco.";return}
   const lista=(data||[]).filter(p=>p.pct>0);
   $("resTit").textContent=!lista.length?"Ainda não achamos":lista[0].pct>=85?"Achamos gente muito parecida":"Achamos gente parecida";
@@ -406,10 +555,22 @@ async function procurar(soRecarregar){
     return `<div class="card${ix===0?" top":""}">
       <div class="pct" style="background:${cor(p.pct)}">${Number(p.pct)}%</div>
       <div><h3>${esc(p.apelido)}${ix===0?'<span class="tag">Mais provável</span>':""}</h3>
-      <div class="meta">${Number(p.idade)} anos · ${esc(p.cidade)}${p.uf?" - "+esc(p.uf):""} · ${esc(p.signo)}</div>
+      <div class="meta">${Number(p.idade)} anos · ${lugarTxt(p)} · ${esc(p.signo)}</div>
       <div class="mini">${(p.gostos||[]).map(g=>`<span>${esc(g)}</span>`).join("")}${p.hora?`<span>ouve de ${esc(p.hora.toLowerCase())}</span>`:""}${p.ano?`<span>no Spotify desde ${Number(p.ano)}</span>`:""}</div>
       ${w.length?`<p class="why"><b>Bate:</b> ${esc(w.join(" · "))}</p>`:""}
       ${acao}${denuncia(p.id)}</div></div>`}).join("");
+}
+
+// mostra o que você está procurando
+function resumoBusca(o){
+  const it=[];
+  if(o.p_idade)it.push(esc(o.p_idade+" anos"));
+  if(o.p_signo)it.push(esc(o.p_signo));
+  if(o.p_hora)it.push("ouve de "+esc(o.p_hora.toLowerCase()));
+  if(o.p_ano)it.push("no Spotify desde "+Number(o.p_ano));
+  if(o.p_pais||o.p_cidade)it.push(lugarTxt({pais:o.p_pais,uf:o.p_uf,estado_nome:o.estado_nome,cidade:o.p_cidade}));
+  for(const g of o.p_gostos)it.push(esc(g));
+  $("resumo").innerHTML=it.length?`<span><b>Seu Outro eu:</b></span>`+it.map(x=>`<span>${x}</span>`).join(""):"";
 }
 
 // botão de denunciar + motivos
@@ -441,7 +602,7 @@ function cardPedido(p){
   else if(p.tipo==="recebido")acao=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-resp="${Number(p.pid)}|1">Aceitar</button><button class="btn ghost" data-resp="${Number(p.pid)}|0">Recusar</button></div>`;
   else acao=`<span class="note">Esperando a resposta.</span>`;
   return `<div class="card"><div class="pct" style="background:#ffd9cf">${p.status==="aceito"?"✓":"?"}</div><div>
-    <h3>${esc(p.apelido)}</h3><div class="meta">${Number(p.idade)} anos · ${esc(p.cidade)} · ${esc(p.signo)}</div>
+    <h3>${esc(p.apelido)}</h3><div class="meta">${Number(p.idade)} anos · ${lugarTxt(p)} · ${esc(p.signo)}</div>
     <div class="mini">${(p.gostos||[]).map(g=>`<span>${esc(g)}</span>`).join("")}</div>
     ${p.tipo==="recebido"&&p.status==="pendente"?'<p class="why">Acha que você é o Outro eu dela.</p>':""}${acao}${denuncia(p.outro)}</div></div>`;
 }
@@ -555,18 +716,21 @@ document.addEventListener("click",ev=>{
 async function iniciar(){
   if(le("idade18")!=="sim"){$("portao").classList.remove("hide");if(le("idade18")==="nao")$("msgNao18").textContent="Que pena! Esse site é só pra maiores de 18."}
   if(navigator.share||navigator.clipboard)$("btnShareHome").classList.remove("hide");
+  lugarEu.set({pais:"BR"});
   if(!sb)return;
   sb.rpc("contar_pessoas").then(({data})=>{if(data>=20){$("conta").textContent=data.toLocaleString("pt-BR")+" pessoas já estão procurando";$("conta").classList.remove("hide")}});
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return;
   const {data:p}=await sb.from("perfis").select("*").eq("id",session.user.id).maybeSingle();
   if(!p)return;
-  $("eNome").value=p.apelido;$("eIdade").value=p.idade;$("eCidade").value=p.cidade;$("eUf").value=p.uf||"";
+  $("eNome").value=p.apelido;$("eIdade").value=p.idade;
+  await lugarEu.set({pais:p.pais||"BR",uf:p.uf,estado_nome:p.estado_nome,cidade:p.cidade});
   $("eSigno").value=p.signo;$("eHora").value=p.hora||"";$("eAno").value=p.ano||"";$("eArt").value=p.artistas||"";
   $("eOk").checked=true;st.sel.e=(p.gostos||[]).slice();chips("e");
   const b=p.busca||{};
   $("oIdade").value=b.p_idade||"";$("oSigno").value=b.p_signo||"";$("oHora").value=b.p_hora||"";
-  $("oAno").value=b.p_ano||"";$("oUf").value=b.p_uf||"";$("oCidade").value=b.p_cidade||"";
+  $("oAno").value=b.p_ano||"";
+  await lugarOutro.set({pais:b.p_pais||"",uf:b.p_uf,estado_nome:b.estado_nome,cidade:b.p_cidade});
   st.sel.o=(b.p_gostos||[]).slice();chips("o");
   st.perfil=p;if(p.busca)st.ultima=dadosOutro();
   logado(true);

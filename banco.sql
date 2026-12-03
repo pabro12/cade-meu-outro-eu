@@ -362,6 +362,11 @@ select d.id as denuncia, d.motivo, pd.apelido as quem_denunciou, pp.apelido as d
  order by d.id desc, m.id;
 revoke all on public.chats_denunciados from anon, authenticated;
 
+-- o site só mexe direto na tabela perfis (as regras RLS lá em cima continuam valendo)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.perfis to authenticated;
+revoke all on public.pedidos, public.denuncias, public.mensagens from anon, authenticated;
+
 -- quem pode chamar o quê
 revoke execute on function public.buscar_outro_eu(int, text, text, text, text, text, int, text[]) from public, anon;
 revoke execute on function public.enviar_pedido(uuid) from public, anon;
@@ -380,3 +385,6 @@ grant execute on function public.meus_pedidos() to authenticated;
 grant execute on function public.denunciar(uuid, text) to authenticated;
 grant execute on function public.apagar_meus_dados() to authenticated;
 grant execute on function public.contar_pessoas() to anon, authenticated;
+
+-- avisa o supabase que o banco mudou
+notify pgrst, 'reload schema';

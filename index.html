@@ -129,7 +129,7 @@ select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px
 .fi{flex:none;width:1.4em;line-height:1.05em;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
 .lugar{display:inline-flex;align-items:center;gap:6px}
 .resumo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.resumo span{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.resumo>span{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
 footer{background:#1b0f0d;color:#f6e2da;padding-block:28px;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 footer button{background:transparent;border:1px solid #6b524b;color:#f6e2da;border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px "DM Sans";cursor:pointer}
@@ -501,7 +501,7 @@ async function salvaPerfil(){
     signo:$("eSigno").value,hora:$("eHora").value||null,ano:ano||null,gostos:st.sel.e.slice(),
     artistas:$("eArt").value.trim()||null,busca:dadosOutro(),maior_declarado:true,termos_versao:TERMOS_VERSAO};
   const r1=await sb.from("perfis").upsert(perfil);
-  if(r1.error)throw new Error("Não deu pra salvar o seu perfil. Confere os dados.");
+  if(r1.error){console.error("perfil:",r1.error);throw new Error("Não deu pra salvar o seu perfil. Confere os dados. ("+(r1.error.code||r1.error.message||"erro")+")")}
   const {data:eu}=await sb.from("perfis").select("oculto").eq("id",uid).maybeSingle();
   perfil.oculto=!!(eu&&eu.oculto);
   st.perfil=perfil;
